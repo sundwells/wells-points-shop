@@ -851,7 +851,7 @@ label.full{grid-column:1 / -1}
 .redemption-audit-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14px}
 .redemption-audit-head h3{margin:0 0 5px;color:var(--text);font-size:17px}
 .redemption-audit-head p{margin:0}
-.redemption-audit-list{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:rgba(255,255,255,.72)}
+.redemption-audit-list{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:transparent}
 .redemption-audit-row{display:grid;grid-template-columns:minmax(110px,1fr) minmax(180px,2fr) minmax(120px,1.25fr) minmax(95px,1fr) minmax(145px,1.2fr);align-items:center;gap:14px;padding:13px 15px;border-bottom:1px solid #edf0ee}
 .redemption-audit-row:last-child{border-bottom:0}
 .redemption-audit-cell{min-width:0;color:var(--muted);font-size:12px;line-height:1.5}
@@ -1478,7 +1478,7 @@ body #dashboardView .hero h1{font-size:32px}
 body #dashboardView .teacher-stat{padding:14px;background:#ffffff21;border-color:#ffffff44}
 body #dashboardView .tabs{display:flex;gap:6px;flex-wrap:wrap;padding:6px;background:#e6f5ee;border:0;border-radius:13px;box-shadow:none}
 body #dashboardView .tab{background:none;flex:1 1 auto;color:#3c6050;border:0;border-radius:9px;min-height:44px;font-size:15px}
-body #dashboardView .tab:hover:not(.active){background:white}
+html body #dashboardView .tabs .tab:hover:not(.active){color:#004527;border-color:#09734166}
 body #dashboardView :is(.panel,.form-card,.exam-analysis-card,.student-row,.student-import-preview),body .student-main :is(.student-section,.student-widget,#equipmentCard,.reward-card),body .redeem-modal-card{background:#fff;color:var(--text);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
 body #dashboardView :is(.panel-head h2,h3),body .student-main :is(.section-title-row h3,#equipmentCard h3){color:var(--ink);border:0;padding-left:0}
 body #dashboardView :is(.ghost-btn,.exam-report-output,.count,.date-pill),body #refreshShop{background:#edfdf6;color:#207e54;border:0;border-radius:9px}
@@ -1749,10 +1749,11 @@ body:has(#appPanel:not(.hidden)) .topbar .text-link{border:none}
 body .student-main{width:min(90vw,1500px);margin:0 auto 18px}
 #appPanel .account,#studentNav,.shelfTop,.account .wallet{display:flex;align-items:center;gap:22px}
 .account{padding:15px 0;min-height:82px}
-.identity{margin-right:auto;font-size:18px}
+.identity{margin-right:auto;display:flex;align-items:baseline;gap:14px;font-size:26px;white-space:nowrap}
+.identity #studentClass{font-size:16px}
 .identity small,.draws small{display:block;font-size:12px;font-weight:400;color:#c3c7c8}
 .account .wallet{font-size:14px;gap:12px}
-.account #currentPoints{font:bold 36px/1 "Segoe UI",sans-serif;letter-spacing:-.04em}
+.account #currentPoints{font:bold 50px/1 "Segoe UI",sans-serif;letter-spacing:-.04em}
 .account button,#studentNav button,#store .switcher button{border:0;background:none;color:#c6cacf;box-shadow:none}
 .account #drawEntry{background:#ffffff14;border:1px solid #ffffff40;border-radius:5px;color:white;font-size:13px;letter-spacing:.04em;padding:6px 15px;margin:0}
 .account #drawEntry:disabled{color:#b8bdbb}
@@ -1841,10 +1842,13 @@ html body #dashboardView :is(.ghost-btn,.date-pill,.count){background:#edf0f1;co
  html body:is(.welcome,:has(#loginPanel:not(.hidden)),:has(#authView:not(.hidden))){background-position:center,center,63% center}
  body #loginPanel:not(.hidden),body #authView:not(.hidden){margin:auto;background:#0d101352;backdrop-filter:blur(15px)}
  #appPanel .account{gap:10px;flex-wrap:wrap;min-height:auto;padding:10px 0}
- .account .identity{font-size:14px;max-width:33%}
- .account #currentPoints{font-size:26px}
+ .account .identity{font-size:21px;gap:9px;max-width:100%;overflow:auto;scrollbar-width:thin}
+ .account .identity #studentClass{font-size:14px}
+ .account #currentPoints{font-size:38px}
  .account .wallet{gap:5px;font-size:12px}
- .account .draws{order:4;width:100%;display:flex;align-items:center;gap:10px}
+ .account .draws{order:4;margin-left:auto;text-align:center}
+ .account #logoutBtn{order:1}
+ .account .wallet{order:3;flex-basis:52%}
  .account #drawEntry{width:auto;padding:5px 12px}
  #studentNav{justify-content:space-between;gap:4px}
  #studentNav button{font-size:clamp(11px,3.3vw,15px);padding:8px 0;letter-spacing:0}
@@ -2015,6 +2019,9 @@ html body #store #rewardShelf .reward-card-bottom button:disabled{color:white;ba
 html body #store .arena #position{color:white;text-shadow:0 1px 3px black}
 html body #dashboardView .primary-btn:disabled{color:#363f43;opacity:1}
 html body .topbar .text-link{font-weight:600}
+#feedRefresh{border:1px solid #fff6;border-radius:6px;background:#10131744;color:white;padding:6px 12px}
+#feedStatus{font-size:14px}
+html body #dashboardView .tabs .tab{background:transparent!important;box-shadow:none!important;transition:color .22s,border-color .22s}
 html body #appPanel #drawHint,html body #store #position{background:#080a0b55;padding:2px 6px;border-radius:4px;color:#fff}
 @media(max-width:850px){
  html body:is(.welcome,:has(#loginPanel:not(.hidden)),:has(#authView:not(.hidden))) .topbar{background:linear-gradient(#060c1199,#060c113d)}
@@ -2031,3 +2038,20 @@ html body #dashboardView #selectedCount,html body #classPromotionModal #classPro
  html body.welcome footer{background:linear-gradient(transparent,#06090bbb);width:100%;padding-inline:7%;color:white}
  html body.welcome{background:linear-gradient(180deg,transparent 3%,#090b0d66 26%,#090b0d70 80%,transparent),var(--air) 63% center/cover no-repeat #181919}
 }
+html body #dashboardView .tabs button.tab:is(:hover,:focus-visible,:active){
+  background:transparent!important;box-shadow:none!important;color:#00522f;border-bottom-color:#157645
+}
+html body #dashboardView .tabs button.tab:is(:hover,:focus-visible)::before,
+html body #dashboardView .tabs button.tab:is(:hover,:focus-visible)::after{background:transparent!important}
+html body #dashboardView .redemption-audit-section,
+html body #dashboardView :is(#redemptionAuditList,#auditMatches),
+html body #dashboardView :is(#redemptionAuditList,#auditMatches) :is(.redemption-audit-row,.redemption-audit-cell,.student-management-record,.redemption-audit-opinion){
+  background:transparent!important;box-shadow:none;backdrop-filter:none
+}
+html body #dashboardView .redemption-audit-section{border:0;border-top:1px solid #20393233}
+html body #dashboardView #auditSearch{width:min(100%,24rem);margin-bottom:14px;background:#ffffff19;border:1px solid #24413955;color:#122d23}
+html body #dashboardView #auditSearch::placeholder{color:#42534d}
+html body #dashboardView :is(#redemptionAuditList,#auditMatches)[hidden]{display:none!important}
+html body .account .identity{display:inline-flex;flex-flow:row nowrap;align-items:baseline;gap:12px;white-space:nowrap}
+html body .identity #studentName{font-size:clamp(24px,2.3vw,34px);font-weight:800}
+html body .identity #studentClass{display:inline;font-size:clamp(15px,1.3vw,19px)}
