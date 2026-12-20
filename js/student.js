@@ -784,6 +784,46 @@ function renderExchangeHistory() {
 // 积分明细
 // =====================================================
 
+function historyLabel(row) {
+  const year = Number(row.academic_year_start_at_time?.slice(0, 4));
+  return escapeHtml((row.class_name_at_time || "班级未记录") + " · " +
+    (year ? year + "–" + (year + 1) + " 学年" : "学年未记录"));
+}
+
+function historyMore(container, kind, render) {
+  const session = portalData;
+  const rows = session[kind];
+  const points = kind === "records";
+  const flag = kind + "_more";
+  if (!(session[flag] ?? (rows.length === (points ? 30 : 20)))) return;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "ghost-btn small";
+  button.textContent = "加载更早记录";
+  container.append(button);
+  button.onclick = async () => {
+    button.disabled = true;
+    button.textContent = "加载中…";
+    const last = rows.at(-1);
+    try {
+      const {data, error} = await supabase.rpc("wells_history_page", {
+        p_access_code: accessCode, p_kind: kind,
+        p_before: points ? last.created_at : last.requested_at, p_id: last.id
+      }).abortSignal(AbortSignal.timeout(15000));
+      if (portalData !== session || !button.isConnected) return;
+      if (error || !Array.isArray(data?.items)) throw new Error();
+      rows.push(...data.items);
+      session[flag] = data.has_more;
+      const top = container.scrollTop;
+      render();
+      container.scrollTop = top;
+    } catch {
+      button.disabled = false;
+      button.textContent = "加载失败，点击重试";
+    }
+  };
+}
+
 function renderPointRecords() {
 
   const container =
@@ -822,6 +862,7 @@ function renderPointRecords() {
 
           <small>
             ${escapeHtml(record.description ?? "")}${record.raw_score == null ? "" : ` · 原始成绩 ${escapeHtml(record.raw_score)}`} · ${escapeHtml(formatPointRecordTime(record.created_at, record.record_date))}
+            <br>${historyLabel(record)}
           </small>
 
         </div>
@@ -835,6 +876,7 @@ function renderPointRecords() {
       </div>
 
     `).join("");
+  historyMore(container, "records", renderPointRecords);
 
 }
 
@@ -853,6 +895,7 @@ const rail = document.querySelector('#strip');
 const nav = document.querySelector('#studentNav');
 const noMotion = matchMedia('(prefers-reduced-motion: reduce)');
 function changeTab(id) {
+  if (id==='events') refreshFeed();
   nav.querySelectorAll('[data-go]').forEach(tab => tab.setAttribute('aria-pressed',tab.dataset.go===id));
   for (const panel of document.querySelectorAll('.ward')) panel.hidden = panel.id !== id;
   if (!noMotion.matches) document.getElementById(id).animate([{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'none'}],{duration:250});
@@ -1255,19 +1298,19 @@ function renderMyRedemptions() {
             ${formatRedemptionStatus(
               item.status
             )}
+            <br>${historyLabel(item)}
           </small>
 
         </div>
 
         <span>
-          ${formatDateTime(
-            item.requested_at
-          )}
+          ${escapeHtml(formatPointRecordTime(item.requested_at))}
         </span>
 
       </div>
 
     `).join("");
+  historyMore(container, "my_redemptions", renderMyRedemptions);
 
 }
 
@@ -1825,6 +1868,28 @@ function schoolConfirm(message) {
 }
 
 const feed = document.getElementById('exchangeHistory');
+const feedRefresh = document.getElementById('feedRefresh');
+const feedStatus = document.getElementById('feedStatus');
+feedRefresh.onclick = refreshFeed;
+async function refreshFeed() {
+  if (!portalData || feedRefresh.disabled) return;
+  const session = portalData;
+  feedRefresh.disabled = true;
+  feedStatus.textContent = '正在更新班级动态…';
+  try {
+    const {data,error} = await supabase.rpc('student_portal_v3',{p_access_code:accessCode})
+      .abortSignal(AbortSignal.timeout(15000));
+    if (portalData !== session) return;
+    if (error || !data?.student || !Array.isArray(data.exchange_history)) throw new Error();
+    session.exchange_history = data.exchange_history;
+    renderExchangeHistory();
+    feedStatus.textContent = '本班本学年最近 30 笔已通过的兑换';
+  } catch {
+    if (session === portalData) feedStatus.textContent = '未能更新班级动态，请重试';
+  } finally {
+    feedRefresh.disabled = false;
+  }
+}
 feed.tabIndex = 0;
 feed.setAttribute('aria-label','班级兑换动态列表');
 let scrollTimer;

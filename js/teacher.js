@@ -320,6 +320,8 @@ async function loadRedemptionAudit() {
       processed_at,
       redeemed_at,
       class_id_at_time,
+      class_name_at_time,
+      academic_year_start_at_time,
       student_name_at_time,
       reward_name_at_time,
       students (
@@ -731,16 +733,65 @@ studentManagementList?.addEventListener("click", event => {
     const panel = document.getElementById(studentButton.getAttribute("aria-controls"));
     panel.hidden = !panel.hidden;
     studentButton.setAttribute("aria-expanded", String(!panel.hidden));
-    if (!panel.hidden && !panel.dataset.loaded) loadStudentRecords(panel, Number(studentButton.dataset.studentRecords));
+    if (!panel.hidden && !panel.dataset.initialized) {
+      panel.dataset.initialized = "true";
+      panel.innerHTML = '<details><summary>历年兑换记录</summary><div></div></details><strong>历年积分记录</strong><div data-points-history></div>';
+      const details = panel.querySelector("details");
+      const id = Number(studentButton.dataset.studentRecords);
+      details.addEventListener("toggle", () => {
+        if (details.open && !details.lastElementChild.childElementCount) loadPersonalOrders(details.lastElementChild, id);
+      });
+      loadStudentRecords(panel.lastElementChild, id);
+    }
     return;
   }
 
   const moreButton = event.target.closest("[data-load-student-records]");
   if (moreButton) {
-    const panel = moreButton.closest(".student-management-records");
+    const panel = moreButton.closest("[data-points-history]");
     loadStudentRecords(panel, Number(moreButton.dataset.loadStudentRecords));
   }
 });
+
+function historyLabel(row) {
+  const year = Number(row.academic_year_start_at_time?.slice(0, 4));
+  return escapeHtml((row.class_name_at_time || "班级未记录") + " · " +
+    (year ? year + "–" + (year + 1) + " 学年" : "学年未记录"));
+}
+
+async function loadPersonalOrders(panel, studentId) {
+  const button = panel.querySelector("button") ?? document.createElement("button");
+  button.type = "button";
+  button.className = "ghost-btn small";
+  panel.append(button);
+  button.disabled = true;
+  button.textContent = "正在读取…";
+  button.onclick = () => loadPersonalOrders(panel, studentId);
+  const offset = Number(panel.dataset.offset || 0);
+  const {data, error} = await supabase.from("redemptions")
+    .select("id, reward_name_at_time, rewards(name), status, cost, requested_at, class_name_at_time, academic_year_start_at_time")
+    .eq("student_id", studentId)
+    .order("requested_at", {ascending:false}).order("id", {ascending:false})
+    .range(offset, offset + 50);
+  if (!panel.isConnected) return;
+  button.disabled = false;
+  if (error) {
+    button.textContent = "读取失败，点击重试";
+    return;
+  }
+  const statuses = {approved:"已通过", pending:"待审核", rejected:"已拒绝"};
+  for (const row of data.slice(0, 50)) {
+    button.insertAdjacentHTML("beforebegin", `<div class="student-management-record">
+      <div><strong>${escapeHtml(row.reward_name_at_time ?? row.rewards?.name ?? "奖品")}</strong>
+      <small>${historyLabel(row)}</small></div>
+      <strong>${formatPoints(row.cost)} 分 · ${statuses[row.status] ?? "未知"}</strong>
+      <time>${escapeHtml(formatPointRecordTime(row.requested_at))}</time></div>`);
+  }
+  panel.dataset.offset = String(offset + 50);
+  button.textContent = "加载更早兑换";
+  if (data.length <= 50) button.remove();
+  if (!offset && !data.length) panel.innerHTML = '<p class="muted">暂无兑换记录。</p>';
+}
 
 async function loadStudentRecords(panel, studentId) {
   if (panel.dataset.loading === "true") return;
@@ -752,7 +803,7 @@ async function loadStudentRecords(panel, studentId) {
 
   const { data, error } = await supabase
     .from("point_records")
-    .select("id, category, description, points, record_date, created_at, rule_name_at_time, raw_score")
+    .select("id, category, description, points, record_date, created_at, rule_name_at_time, raw_score, class_name_at_time, academic_year_start_at_time")
     .eq("student_id", studentId)
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
@@ -777,6 +828,7 @@ async function loadStudentRecords(panel, studentId) {
       <div>
         <strong>${escapeHtml(getPointCategoryName(record.category))}${record.rule_name_at_time ? ` · ${escapeHtml(record.rule_name_at_time)}` : ["performance", "practice", "exam"].includes(record.category) ? " · 档位未保存" : ""}</strong>
         <small>${escapeHtml(record.description)}${record.raw_score == null ? "" : ` · 原始成绩 ${escapeHtml(record.raw_score)}`}</small>
+        <small>${historyLabel(record)}</small>
       </div>
       <strong class="${Number(record.points) < 0 ? "point-negative" : "point-positive"}">${formatSignedPoints(record.points)}</strong>
       <time>${escapeHtml(formatPointRecordTime(record.created_at, record.record_date))}</time>
@@ -3021,6 +3073,7 @@ function renderRedemptionAudit() {
           <div class="redemption-audit-cell">
             <span class="redemption-audit-label">学生姓名</span>
             <strong>${escapeHtml(record.studentName)}</strong>
+            <small>${historyLabel(record)}</small>
           </div>
           <div class="redemption-audit-cell">
             <span class="redemption-audit-label">兑换物品</span>
