@@ -4,7 +4,27 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>我的积分 · Wells' Points Shop</title>
-  <link rel="stylesheet" href="css/style.css?v=1.2">
+  <link rel="stylesheet" href="css/style.css?v=1.4">
+  <style>
+    #equipmentCard {padding:18px 22px;border-radius:20px;background:linear-gradient(115deg,#fff,#f1f8f1);border:1px solid #ddeade;margin:16px 0;overflow-wrap:anywhere}
+    #equipmentCard h3 {margin:0 0 12px}
+    #refreshShop {float:right;font-size:13px;padding:5px 10px;background:#e2efe6;color:#315340;border:0;border-radius:10px}
+    #equipmentCard p {margin:12px 0 0;padding-top:12px;border-top:1px solid #dae7dc;font-size:14px;color:#426653;white-space:pre-line}
+    #gear {display:flex;flex-wrap:wrap;gap:8px;color:#567363;font-size:14px}
+    #gear span {background:#e3f1e6;border-radius:10px;padding:7px 12px;max-width:100%}
+    #drawEntry,#drawStart {background:linear-gradient(130deg,#ffedb9,#ebbb68);color:#493215;font-weight:750;width:100%;padding:10px;border-radius:12px;margin-top:10px;border:0}
+    #drawEntry:disabled {background:#dce0df;color:#535b58;opacity:1;cursor:default;transform:none}
+    #drawHint {margin-top:5px;text-align:center;font-size:12px;color:white}
+    #drawDialog {width:min(390px,94vw);max-height:93dvh;margin:auto;padding:20px;border:1px solid #b59860;border-radius:26px;color:#fff6da;text-align:center;background:radial-gradient(circle at 50% 38%,#386459,#112f2b 70%)}
+    #drawDialog::backdrop {background:#091f20aa}
+    #drawDialog h2 {color:#ffe3a3;margin:0 0 18px;letter-spacing:.1em}
+    #drawClose {position:absolute;right:10px;top:10px;background:transparent;color:white;font-size:20px;border:none;padding:6px 10px}
+    .wheelFrame {position:relative;width:min(100%,46vh);margin:auto;aspect-ratio:1}
+    .wheelFrame::after {content:"";position:absolute;top:-3%;left:45%;width:10%;height:13%;background:linear-gradient(90deg,#ffc170 50%,#e58139 50%);clip-path:polygon(0 0,100% 0,50% 100%)}
+    #wheel {display:block;width:100%;height:100%}
+    #drawResult {display:block;margin:14px 0 8px;font-size:17px;font-weight:bold}
+    #drawDialog small {display:block;line-height:1.7;color:#cee3d9}
+  </style>
 </head>
 <body>
   <header class="topbar">
@@ -85,6 +105,8 @@
         <strong id="dailyAveragePoints">0</strong>
         <small>分 / 天</small>
       </div>
+      <button id="drawEntry" type="button" disabled>豪赌抽奖</button>
+      <small id="drawHint"></small>
 
     </div>
 
@@ -95,6 +117,12 @@
      奖品货架
 ========================= -->
 
+<section id="equipmentCard">
+  <button type="button" id="refreshShop">刷新权益</button>
+  <h3>当前装备持有</h3>
+  <div id="gear"></div>
+  <p id="effects"></p>
+</section>
 <section class="reward-shop-section">
 
   <div class="section-title-row reward-shop-header">
@@ -450,6 +478,29 @@
   © 2026 Wells. All Rights Reserved.
 
 </footer>
-  <script type="module" src="js/student.js?v=1.2"></script>
+  <dialog id="drawDialog" aria-labelledby="drawTitle">
+    <button type="button" id="drawClose" aria-label="关闭">×</button>
+    <h2 id="drawTitle">豪赌抽奖</h2>
+    <div class="wheelFrame">
+      <svg id="wheel" viewBox="-160 -160 320 320" aria-hidden="true">
+        <defs>
+          <linearGradient id="gold" x2="0" y2="1">
+            <stop stop-color="#ffefb0"/><stop offset=".5" stop-color="#bd833d"/><stop offset="1" stop-color="#ffe299"/>
+          </linearGradient>
+        </defs>
+        <circle r="157" fill="url(#gold)"/>
+        <circle r="153" fill="#734827"/>
+        <circle r="149" fill="none" stroke="#fff4bc" stroke-width="4" stroke-linecap="round" stroke-dasharray=".1 22.19"/>
+        <g id="sectors"></g>
+        <circle r="33" fill="url(#gold)"/>
+        <circle r="27" fill="#183d37"/>
+        <path fill="url(#gold)" d="M0 -22 L6 -6 21 0 6 6 0 22 -6 6 -21 0 -6 -6Z"/>
+      </svg>
+    </div>
+    <output id="drawResult"></output>
+    <small>每格标注积分与中奖概率，扇区大小仅作展示。</small>
+    <button type="button" id="drawStart">开始抽奖</button>
+  </dialog>
+  <script type="module" src="js/student.js?v=1.4"></script>
 </body>
 </html>
