@@ -1,4 +1,4 @@
-﻿import { supabase } from "./supabase.js";
+import { supabase } from "./supabase.js";
 
 
 // =====================================================
@@ -325,7 +325,7 @@ const drawResult = document.querySelector("#drawResult");
 const wheel = document.querySelector("#wheel");
 const prizes = [0, 1, 10, 15, 20, 30, 60];
 const probabilities = [45, 40, 10, 3, 1.5, 0.45, 0.05];
-const colors = ["#56639b","#168f99","#9754dc","#e76392","#ff8844","#6af6ff","#ffde57"];
+const colors = ["#28252a","#b80f27","#087049","#e34635","#79455a","#d49239","#ffe169"];
 const sectors = probabilities.map((chance,index) => {
   const start = probabilities.slice(0,index).reduce((sum,value) => sum + value, 0) * 3.6;
   return {start, end:start + chance * 3.6, center:start + chance * 1.8};
@@ -346,30 +346,29 @@ function renderInventory() {
 }
 
 function buildWheel() {
-  const polar = angle => {
-    const radians = angle * Math.PI / 180;
-    return [137 * Math.sin(radians), -137 * Math.cos(radians)].join(" ");
-  };
-  const slices = sectors.map(({start,end,center},index) => {
-    const paint = index < 3 ? `url(#paint${index})` : colors[index];
-    const label = index < 3 ? `
-      <g transform="rotate(${center}) translate(0 -94) rotate(${index === 2 ? 0 : -center})"
-         text-anchor="middle" fill="#fff8df" font-weight="bold">
-        <text font-family="Georgia" font-size="${index === 2 ? 24 : 40}" y="6">${prizes[index]}</text>
-        <text font-size="11" y="24">${probabilities[index]}%</text>
-      </g>` : "";
-    return `<path fill="${paint}" d="M0 0 L${polar(start)} A137 137 0 0 1 ${polar(end)}Z"/>${label}`;
-  });
-  const repeats = (count,shape) => Array.from({length:count},(_,index) =>
-    `<g transform="rotate(${index * 360 / count})">${shape}</g>`).join("");
-  document.querySelector("#sectors").innerHTML = slices.join("") +
-    repeats(60,'<path d="M0 -136v4" stroke="#fff9c2" opacity=".6"/>') +
-    repeats(12,'<path d="M-3 -127L0 -133 3 -127 0 -121Z" fill="#ffedaa"/>') +
-    repeats(24,'<circle cy="-148" r="3.8" fill="#95552d"/><circle cy="-148" r="2.6" fill="#fff6cb"/>');
-  document.querySelector("#odds").innerHTML = prizes.map((value,index) =>
-    `<div style="--gem:${colors[index]}"><b>${value} 分</b><span>${probabilities[index]}%</span></div>`).join("");
-  document.querySelector("#detailBar").innerHTML = probabilities.slice(3).map((chance,index) =>
-    `<i style="background:${colors[index+3]};width:${chance*20}%"></i>`).join("");
+  const repeat = (count, shape) => Array.from({length:count}, (_,index) =>
+    `<g transform="rotate(${index*360/count})">${shape}</g>`).join('');
+  const polar = angle => [133*Math.sin(angle*Math.PI/180), -133*Math.cos(angle*Math.PI/180)].join(' ');
+  const wedges = sectors.map(({start,end,center},index) =>
+    `<g><path d="M0 0L${polar(start)} A133 133 0 0 1 ${polar(end)}Z" fill="${colors[index]}"/>
+      ${index < 3 ? `<g transform="rotate(${center}) translate(0 -96)" text-anchor="middle" fill="white">
+      <text font-family="Dial,monospace" font-size="${index === 2 ? 27 : 39}" y="9">${prizes[index]}</text>
+      <text y="23" font-size="9">${probabilities[index]}%</text></g>` : ''}</g>`).join('');
+  wheel.innerHTML = `<defs>
+    <linearGradient id="alloy" x2=".75" y2="1"><stop stop-color="#fff"/><stop offset=".25" stop-color="#9d6026"/><stop offset=".47" stop-color="#fff2bb"/><stop offset=".6" stop-color="#d6a04b"/><stop offset=".85" stop-color="#59310b"/><stop offset="1" stop-color="#ffd681"/></linearGradient>
+    <radialGradient id="cut"><stop stop-color="#15080a"/><stop offset=".46" stop-color="#25070d" stop-opacity=".45"/><stop offset=".83" stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="#100508" stop-opacity=".42"/></radialGradient></defs>
+    <circle r="159" fill="url(#alloy)"/><circle r="153" fill="#170c0a"/>
+    ${repeat(72,'<rect x="-2.5" y="-150" width="5" height="8" rx="2" fill="#ffe5a1"/>')}
+    <circle r="138" fill="url(#alloy)"/>${wedges}
+    <circle r="133" fill="url(#cut)"/>${repeat(120,'<path d="M0 -131v4" stroke="white" opacity=".67"/>')}
+    <circle r="65" fill="none" stroke="#fff" opacity=".26"/>
+    ${repeat(36,'<path d="M0 -62v12" stroke="#c5f7e1" opacity=".65"/>')}
+    <circle r="46" fill="url(#alloy)"/><circle r="41" fill="#201317"/>
+    <path fill="url(#alloy)" d="M-29 -15h12l5 20 7-20h10l7 20 5-20h12L18 17H7L0-3l-7 20h-11Z"/>`;
+  document.querySelector('#odds').innerHTML = prizes.map((value,index) =>
+    `<div style="--gem:${colors[index]}"><b>${value} 分</b><span>${probabilities[index]}%</span></div>`).join('');
+  document.querySelector('#detailBar').innerHTML = probabilities.slice(3).map((chance,index) =>
+    `<i style="background:${colors[index+3]};width:${chance*20}%"></i>`).join('');
 }
 
 drawEntry.onclick = () => {
@@ -401,6 +400,7 @@ drawStart.onclick = async () => {
     const index = prizes.indexOf(points);
     const angle = 2160 - sectors[index].center;
     const stop = `rotate(${angle}deg)`;
+    drawDialog.classList.add("spinning");
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches && wheel.animate) {
       const motion = wheel.animate([
         {transform: "rotate(0deg)", easing:"cubic-bezier(.45,0,.7,1)", offset:0},
@@ -409,6 +409,7 @@ drawStart.onclick = async () => {
       ], {duration:4200});
       await motion.finished.catch(() => {});
     }
+    drawDialog.classList.remove("spinning");
     wheel.style.transform = stop;
     document.querySelector("#odds").children[index].classList.add("selected");
     if (index >= 3) document.querySelector("#detailBar").children[index-3].classList.add("picked");
@@ -839,7 +840,58 @@ function renderPointRecords() {
 // 奖品货架
 // =====================================================
 
+const shelf = document.querySelector('#rewardShelf');
+const controls = document.querySelector('#showControls');
+const viewButtons = document.querySelectorAll('[data-layout]');
+let featured = 0;
+let layout = 'stage';
+
+function showReward(step = 0) {
+  const cards = [...shelf.querySelectorAll('.reward-card')];
+  const single = layout === 'stage';
+  controls.hidden = !single || cards.length < 2;
+  if (!cards.length) return;
+  featured = (featured + step + cards.length) % cards.length;
+  shelf.dataset.layout = layout;
+  shelf.tabIndex = single ? 0 : -1;
+  cards.forEach((card, index) => {
+    card.hidden = single && index !== featured;
+  });
+  viewButtons.forEach(button => button.setAttribute('aria-pressed', button.dataset.layout === layout));
+  const current = cards[featured];
+  document.querySelector('#position').textContent = (featured + 1) + ' / ' + cards.length;
+  document.querySelector('#announce').textContent = current.querySelector('h4').textContent;
+  if (single && current.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    current.animate([{opacity:.18,transform:'translateX(' + (step * 46) + 'px) scale(.975)'},{opacity:1,transform:'none'}],
+      {duration:420,easing:'cubic-bezier(.2,.78,.2,1)'});
+  }
+}
+viewButtons.forEach(button => button.onclick = () => {
+  layout = button.dataset.layout;
+  showReward();
+});
+controls.querySelectorAll('button').forEach(button => button.onclick = () => showReward(Number(button.value)));
+shelf.closest('section').addEventListener('keydown', event => {
+  if (layout !== 'stage' || !['ArrowLeft','ArrowRight'].includes(event.key)) return;
+  event.preventDefault();
+  if (shelf.contains(event.target)) shelf.focus({preventScroll:true});
+  showReward(event.key === 'ArrowLeft' ? -1 : 1);
+});
+let startTouch;
+shelf.addEventListener('touchstart', event => {
+  startTouch = event.touches.length === 1 ? event.touches[0] : null;
+}, {passive:true});
+shelf.addEventListener('touchend', event => {
+  if (!startTouch || layout !== 'stage') return;
+  const end = event.changedTouches[0];
+  const distance = end.clientX - startTouch.clientX;
+  if (Math.abs(distance) > Math.max(46, Math.abs(end.clientY - startTouch.clientY)*1.4))
+    showReward(distance < 0 ? 1 : -1);
+  startTouch = null;
+}, {passive:true});
+
 function renderRewards() {
+  controls.hidden = true;
 
   const container =
     document.querySelector(
@@ -994,7 +1046,7 @@ function renderRewards() {
     }).join("");
 
 
-  // 绑定奖品描述展开按钮
+  showReward();
 
   container
     .querySelectorAll(
@@ -1262,7 +1314,7 @@ async function requestReward() {
     selectedReward = null;
 
 
-    alert(
+    await schoolMessage(
       data.message ??
       "兑换申请已提交，等待老师审核。"
     );
@@ -1665,3 +1717,28 @@ confirmRedeemModal?.addEventListener(
   "click",
   requestReward
 );
+
+function schoolMessage(message, confirmAction = false) {
+  return new Promise(resolve => {
+    const panel = document.createElement('dialog');
+    panel.className = 'school-note';
+    panel.setAttribute('aria-labelledby','noticeHeading');
+    panel.setAttribute('aria-describedby','noticeBody');
+    panel.innerHTML = `<h2 id="noticeHeading"></h2><p id="noticeBody"></p>
+      <form method="dialog"><button class="ghost-btn" value="cancel" autofocus>取消</button>
+      <button class="primary-btn" value="accept">确定</button></form>`;
+    panel.querySelector('h2').textContent = confirmAction ? '确认操作' : '操作提示';
+    panel.querySelector('p').textContent = message;
+    if (!confirmAction) panel.querySelector('.ghost-btn').remove();
+    panel.addEventListener('close', () => {
+      panel.remove();
+      resolve(panel.returnValue === 'accept');
+    }, {once:true});
+    document.body.append(panel);
+    panel.showModal();
+  });
+}
+
+function schoolConfirm(message) {
+  return schoolMessage(message, true);
+}

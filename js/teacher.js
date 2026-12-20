@@ -1,4 +1,4 @@
-﻿import { supabase, supabaseConfigured } from "./supabase.js";
+import { supabase, supabaseConfigured } from "./supabase.js";
 
 import { summarizeExam } from "./exam-analysis.js";
 
@@ -1671,7 +1671,7 @@ async function loadTodayRecords() {
 async function undoRecord(id) {
 
   const confirmed =
-    confirm(
+    await schoolConfirm(
       "确定撤销这条积分记录吗？\n\n撤销后学生积分会同步减少。"
     );
 
@@ -1828,7 +1828,7 @@ async function toggleReward(id) {
 
   const action = newStatus ? "恢复" : "停用";
 
-  const confirmed = confirm(
+  const confirmed = await schoolConfirm(
     `确定要${action}「${reward.name}」吗？`
   );
 
@@ -1843,7 +1843,7 @@ async function toggleReward(id) {
 
   if (error) {
 
-    alert(`操作失败：${error.message}`);
+    await schoolMessage(`操作失败：${error.message}`);
 
     return;
   }
@@ -2158,7 +2158,7 @@ async function saveExamBatch() {
   }
 
   const confirmed =
-    confirm(
+    await schoolConfirm(
       `本次将录入 ${rows.length} 名学生的考试成绩。\n\n确定保存吗？`
     );
 
@@ -3110,7 +3110,7 @@ async function approveRedemption(id) {
     item.rewards ?? {};
 
   const confirmed =
-    confirm(
+    await schoolConfirm(
       `确定通过这项兑换申请吗？
 
 学生：${student.student_number ?? ""}号 · ${student.name ?? ""}
@@ -3134,7 +3134,7 @@ async function approveRedemption(id) {
 
   if (error) {
 
-    alert(
+    await schoolMessage(
       `审核失败：${error.message}`
     );
 
@@ -3144,7 +3144,7 @@ async function approveRedemption(id) {
 
   if (!data?.success) {
 
-    alert(
+    await schoolMessage(
       data?.message ??
       "兑换审核失败。"
     );
@@ -3153,7 +3153,7 @@ async function approveRedemption(id) {
 
   }
 
-  alert(
+  await schoolMessage(
     "兑换审核通过！"
   );
 
@@ -3182,7 +3182,7 @@ async function rejectRedemption(id) {
     item.rewards ?? {};
 
   const confirmed =
-    confirm(
+    await schoolConfirm(
       `确定拒绝这项兑换申请吗？
 
 学生：${student.student_number ?? ""}号 · ${student.name ?? ""}
@@ -3204,7 +3204,7 @@ async function rejectRedemption(id) {
 
   if (error) {
 
-    alert(
+    await schoolMessage(
       `操作失败：${error.message}`
     );
 
@@ -3214,7 +3214,7 @@ async function rejectRedemption(id) {
 
   if (!data?.success) {
 
-    alert(
+    await schoolMessage(
       data?.message ??
       "拒绝申请失败。"
     );
@@ -3223,7 +3223,7 @@ async function rejectRedemption(id) {
 
   }
 
-  alert(
+  await schoolMessage(
     "已拒绝该兑换申请。"
   );
 
@@ -4174,4 +4174,31 @@ function renderStudentImportResult(
       }
     );
 
+}
+
+document.body.append(document.getElementById('rewardModal'), document.getElementById('classPromotionModal'));
+
+function schoolMessage(message, confirmAction = false) {
+  return new Promise(resolve => {
+    const panel = document.createElement('dialog');
+    panel.className = 'school-note';
+    panel.setAttribute('aria-labelledby','noticeHeading');
+    panel.setAttribute('aria-describedby','noticeBody');
+    panel.innerHTML = `<h2 id="noticeHeading"></h2><p id="noticeBody"></p>
+      <form method="dialog"><button class="ghost-btn" value="cancel" autofocus>取消</button>
+      <button class="primary-btn" value="accept">确定</button></form>`;
+    panel.querySelector('h2').textContent = confirmAction ? '确认操作' : '操作提示';
+    panel.querySelector('p').textContent = message;
+    if (!confirmAction) panel.querySelector('.ghost-btn').remove();
+    panel.addEventListener('close', () => {
+      panel.remove();
+      resolve(panel.returnValue === 'accept');
+    }, {once:true});
+    document.body.append(panel);
+    panel.showModal();
+  });
+}
+
+function schoolConfirm(message) {
+  return schoolMessage(message, true);
 }
