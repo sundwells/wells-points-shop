@@ -4,27 +4,48 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Wells' Points Shop</title>
-  <link rel="stylesheet" href="css/style.css?v=merged-audit-v2">
+  <link rel="stylesheet" href="css/style.css?v=14maple2">
+<style>
+html body.welcome{color:#082f23;background:linear-gradient(95deg,#fff9e953,transparent 68%),var(--desk) 47% center/cover no-repeat}
+html body.welcome.welcome:before{display:none}
+html body.welcome .topbar{background:none;border:none;backdrop-filter:none;padding:0 7%;height:86px;color:inherit}
+.welcome .cover{display:flex;flex-direction:column;align-items:start;gap:30px}
+.welcome .intro h1{position:relative;font-size:min(9vw,16vh)}
+.welcome .intro h1:before{content:"";position:absolute;right:0;top:-.42em;width:1.48em;aspect-ratio:1;background:url(assets/school-logo.png) center/contain no-repeat;opacity:.68;pointer-events:none}
+.welcome .intro h1 em{color:#004a2c}
+.welcome .intro .eyebrow,.welcome .intro>p:last-child,.welcome footer{color:#082f23}
+.welcome .doors{flex-direction:row}
+.welcome .doors a{background:transparent;backdrop-filter:none;border:2px solid #053b27;border-radius:999px;color:#053b27;box-shadow:none;white-space:nowrap;padding:13px 24px;gap:15px;font-size:16px}
+.welcome .doors a:hover{backdrop-filter:blur(9px);box-shadow:0 5px 16px #1c2f1922}
+.welcome .doors a:focus-visible{outline-color:#06432e}
+.welcome footer span,.welcome .topbar small{color:white;text-shadow:0 1px 4px black,0 0 8px black}
+@media(max-width:960px){
+ .welcome .doors a{padding:12px 15px;gap:10px}
+ .welcome .doors svg:first-child{display:none}
+}
+@media(max-aspect-ratio:1/1),(max-width:700px){
+ html body.welcome{background:linear-gradient(0deg,#fff9e946,transparent 65%),var(--desk) center/cover no-repeat}
+ .welcome .cover{margin-top:auto;margin-bottom:0;padding-bottom:6vh}
+ .welcome .topbar .brand{color:white;text-shadow:0 1px 6px #001f12}
+ .welcome .topbar .wells-mark{filter:brightness(0) invert(1)}
+ .welcome .intro h1{font-size:13.2vw;margin:18px 0}
+ .welcome .intro h1:before{right:.05em;top:-.38em;width:1.33em}
+ .welcome .intro .eyebrow{font-size:12px}
+ .welcome .doors a{padding:11px 14px;font-size:14px}
+ .welcome .doors svg:last-child{width:17px}
+ .welcome footer span{color:inherit;text-shadow:none}
+}
+</style>
 </head>
-<body class="landing">
-  <main class="landing-card">
-    <div class="brand-mark">W</div>
-    <p class="eyebrow">ENGLISH CLASSROOM</p>
-    <h1>Wells' Points Shop</h1>
-    <p class="subtitle">Your effort matters.</p>
-    <div class="entry-grid">
-      <a class="entry-card" href="student.html">
-        <span class="entry-icon">🎓</span>
-        <strong>学生入口</strong>
-        <small>查看我的积分与奖励</small>
-      </a>
-      <a class="entry-card" href="teacher.html">
-        <span class="entry-icon">🧑‍🏫</span>
-        <strong>教师入口</strong>
-        <small>录入积分与管理奖励</small>
-      </a>
-    </div>
-    <p class="demo-note">当前为运行测试版</p>
-  </main>
-</body>
-</html>
+<body class="welcome">
+<header class="topbar"><a class="brand" href="index.html"><i class="wells-mark" aria-hidden="true"></i> Wells' Points Shop</a><small>ENGLISH CLASSROOM</small></header>
+<main class="cover">
+  
+  <div class="intro"><p class="eyebrow">尚品东育学校 · 英语课堂积分商城</p>
+  <h1>Wells’<br><em>Points Shop</em></h1>
+  <p>Your effort matters.</p></div>
+  <div class="doors">
+  <a href="student.html"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M0 8l12-6 12 6-12 6zM5 12l7 3.5 7-3.5v6l-7 3-7-3zM21 11h2v8h-2z"/></svg><span>学生入口</span><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M3 11h14l-6-6 1.5-1.5L21 12l-8.5 8.5L11 19l6-6H3Z"/></svg></a>
+  <a href="teacher.html"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M1 8l11-6 11 6v2H1zm3 4h3v7H4zm6.5 0h3v7h-3zm6.5 0h3v7h-3zM1 20h22v2H1z"/></svg><span>教师入口</span><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M3 11h14l-6-6 1.5-1.5L21 12l-8.5 8.5L11 19l6-6H3Z"/></svg></a>
+  </div>
+</main><footer>WELLS’ POINTS SHOP <span>运行测试版　 /　 V1.4</span></footer></body></html>

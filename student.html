@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>我的积分 · Wells' Points Shop</title>
-  <link rel="stylesheet" href="css/style.css?v=1.4.1">
+  <link rel="stylesheet" href="css/style.css?v=14maple2">
   <style>
     #equipmentCard {padding:18px 22px;border-radius:20px;background:linear-gradient(115deg,#fff,#f1f8f1);border:1px solid #ddeade;margin:16px 0;overflow-wrap:anywhere}
     #equipmentCard h3 {margin:0 0 12px}
@@ -15,22 +15,22 @@
     #drawEntry,#drawStart {background:linear-gradient(130deg,#ffedb9,#ebbb68);color:#493215;font-weight:750;width:100%;padding:10px;border-radius:12px;margin-top:10px;border:0}
     #drawEntry:disabled {background:#dce0df;color:#535b58;opacity:1;cursor:default;transform:none}
     #drawHint {margin-top:5px;text-align:center;font-size:12px;color:white}
-    #drawDialog {width:min(456px,96vw);max-height:96dvh;margin:auto;padding:15px 18px 20px;overflow:auto;border:2px solid #e2b975;border-radius:28px;color:#fff6da;text-align:center;background:radial-gradient(ellipse at 50% 32%,#425893 0,#272e60 32%,transparent 61%),linear-gradient(150deg,#14182f,#171433 70%,#352444);box-shadow:inset 0 0 0 4px #14162d,inset 0 0 0 5px #96764f,0 20px 65px #07081aba}
-    #drawDialog::backdrop {background:#080c23d9}
+    #drawDialog {width:min(456px,96vw);max-height:96dvh;margin:auto;padding:15px 18px 20px;overflow:auto;border:2px solid #e2b975;border-radius:28px;color:#fff6da;text-align:center;background:radial-gradient(ellipse at 50% 32%,#3b6b56 0,#2e5946 32%,transparent 61%),linear-gradient(150deg,#172c23,#182f25 70%,#352444);box-shadow:inset 0 0 0 4px #172a22,inset 0 0 0 5px #96764f,0 20px 65px #091811ba}
+    #drawDialog::backdrop {background:#0b2017d9}
     .starTitle {font:bold 10px Georgia;color:#eac38b;letter-spacing:2px}
     #drawDialog h2 {font:900 26px/1.25 "STSong","SimSun",serif;letter-spacing:.18em;color:#ffeab4;margin:4px 0 16px;text-shadow:0 2px #9f5737,0 0 18px #ffba4866}
-    #drawClose {position:absolute;right:15px;top:15px;color:#ffe9c1;background:#0e112b;border:1px solid #93765a;font-size:20px;line-height:30px;padding:0;width:32px;border-radius:50%}
-    .wheelFrame {position:relative;width:min(100%,48dvh,376px);margin:auto;aspect-ratio:1;border-radius:50%;box-shadow:0 6px 0 #8e5028,0 16px 22px #0007,0 0 35px #73d4fc66}
+    #drawClose {position:absolute;right:15px;top:15px;color:#ffe9c1;background:#11281e;border:1px solid #93765a;font-size:20px;line-height:30px;padding:0;width:32px;border-radius:50%}
+    .wheelFrame {position:relative;width:min(100%,48dvh,376px);margin:auto;aspect-ratio:1;border-radius:50%;box-shadow:0 6px 0 #8e5028,0 16px 22px #0007,0 0 35px #83ecbd66}
     #wheel {display:block;width:100%;height:100%}
     .needle {position:absolute;top:-4%;left:43%;width:14%}
-    #drawResult {display:block;margin:16px 0 10px;font-size:15px;color:#ebecff;font-weight:bold}
+    #drawResult {display:block;margin:16px 0 10px;font-size:15px;color:#edfdf6;font-weight:bold}
     #odds {display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
-    #odds div {font-size:13px;background:#090e28a6;border:1px solid #ffffff22;padding:5px 0;border-radius:8px}
+    #odds div {font-size:13px;background:#0d241aa6;border:1px solid #ffffff22;padding:5px 0;border-radius:8px}
     #odds div:first-child {grid-column:span 2}
     #odds b::before {content:"";display:inline-block;width:9px;height:9px;transform:rotate(45deg);background:var(--gem);margin-right:6px}
-    #odds span {display:block;color:#c6cce6;font:12px/1.5 Arial}
+    #odds span {display:block;color:#cae2d7;font:12px/1.5 Arial}
     #odds .selected {border-color:var(--gem);box-shadow:inset 0 0 12px var(--gem)}
-    .detailLabel {font-size:11px;color:#cec5e9;margin:8px 0 5px}
+    .detailLabel {font-size:11px;color:#c9e5d9;margin:8px 0 5px}
     #detailBar {display:flex;height:8px;margin-bottom:5px}
     #detailBar i {position:relative}
     #detailBar .picked::before {content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);border:5px solid transparent;border-bottom-color:white}
@@ -49,13 +49,13 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="index.html"><span>W</span> Wells' Points Shop</a>
+    <a class="brand" href="index.html"><i class="wells-mark" aria-hidden="true"></i> Wells' Points Shop</a>
     <a class="text-link" href="index.html">返回</a>
   </header>
 
   <div id="loginPanel">
 
-  <form id="loginForm">
+  <p class="eyebrow">STUDENT ACCESS</p><h1>学生登录</h1><form id="loginForm"><label for="accessCode">学生 PIN</label>
 
     <input
       id="accessCode"
@@ -90,7 +90,7 @@
     <div class="student-profile-main">
 
       <div class="student-avatar">
-        👤
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M0 8l12-6 12 6-12 6zM5 12l7 3.5 7-3.5v6l-7 3-7-3zM21 11h2v8h-2z"/></svg>
       </div>
 
       <div>
@@ -150,7 +150,7 @@
 
     <div>
       <h3>
-        🛍️ 奖品货架
+        奖品货架
       </h3>
 
       <p>
@@ -158,19 +158,33 @@
       </p>
     </div>
 
-    <span class="reward-shop-badge">
-      POINTS SHOP
-    </span>
+    <div class="switcher" role="group" aria-label="奖品视图">
+          <button data-layout="stage" aria-pressed="true"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M5 4h14v16H5zM1 6h2v12H1zm20 0h2v12h-2z"/></svg>展台</button>
+          <button data-layout="tiles" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M2 2h9v9H2zm11 0h9v9h-9zM2 13h9v9H2zm11 0h9v9h-9z"/></svg>平铺</button></div>
 
   </div>
 
 
   <!-- 距离下一个奖品 -->
 
-  <div class="next-reward-inline">
+  <!-- 商品列表 -->
+
+  <div
+    id="rewardShelf"
+    class="reward-shelf"
+  >
+
+    <p class="muted">
+      正在加载……
+    </p>
+
+  </div><div id="showControls" hidden>
+        <button value="-1" aria-label="上一件"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M3 11h14l-6-6 1.5-1.5L21 12l-8.5 8.5L11 19l6-6H3Z"/></svg></button><span id="position"></span>
+        <button value="1" aria-label="下一件"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M3 11h14l-6-6 1.5-1.5L21 12l-8.5 8.5L11 19l6-6H3Z"/></svg></button>
+        <span id="announce" aria-live="polite"></span></div><div class="next-reward-inline">
 
     <div class="next-reward-inline-title">
-      <span>🎯</span>
+      <span><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M5 4h14v16H5zM1 6h2v12H1zm20 0h2v12h-2z"/></svg></span>
 
       <div>
         <strong>
@@ -195,18 +209,7 @@
   </div>
 
 
-  <!-- 商品列表 -->
-
-  <div
-    id="rewardShelf"
-    class="reward-shelf"
-  >
-
-    <p class="muted">
-      正在加载……
-    </p>
-
-  </div>
+  
 
 </section>
 
@@ -491,6 +494,7 @@
   </div>
 
 </div>
+</div>
 <footer class="site-footer">
 
   <strong>Wells' Points Shop</strong>
@@ -504,62 +508,8 @@
     <div class="starTitle">✦　 A S T R A L　 ✦</div>
     <h2 id="drawTitle">豪赌抽奖</h2>
     <div class="wheelFrame">
-      <svg id="wheel" viewBox="-160 -160 320 320" aria-hidden="true">
-        <defs>
-          <linearGradient id="gold" x1=".15" y1="0" x2=".8" y2="1">
-            <stop stop-color="#fffad5"/><stop offset=".24" stop-color="#e8a34d"/><stop offset=".44" stop-color="#fff1ab"/><stop offset=".68" stop-color="#a55b24"/><stop offset=".9" stop-color="#ffd478"/><stop offset="1" stop-color="#fff2bd"/>
-          </linearGradient>
-          <radialGradient id="paint0" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="138">
-            <stop stop-color="#101234"/><stop offset=".36" stop-color="#232951"/><stop offset=".82" stop-color="#56639b"/><stop offset="1" stop-color="#303866"/>
-          </radialGradient>
-          <radialGradient id="paint1" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="138">
-            <stop stop-color="#101234"/><stop offset=".36" stop-color="#074354"/><stop offset=".82" stop-color="#168f99"/><stop offset="1" stop-color="#0d545e"/>
-          </radialGradient>
-          <radialGradient id="paint2" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="138">
-            <stop stop-color="#101234"/><stop offset=".36" stop-color="#451679"/><stop offset=".82" stop-color="#9754dc"/><stop offset="1" stop-color="#581a8c"/>
-          </radialGradient>
-          <path id="spark" d="M0 -5L1 -1 4 0 1 1 0 5 -1 1 -4 0 -1 -1Z" fill="#fffac9"/>
-        </defs>
-        <circle r="159" fill="url(#gold)"/>
-        <circle r="154" fill="#141535" stroke="#7c3e22" stroke-width="2"/>
-        <circle r="148" fill="none" stroke="#b68444" stroke-dasharray="1 3"/>
-        <circle r="142" fill="url(#gold)"/>
-        <g id="sectors"></g>
-        <g opacity=".82">
-          <use href="#spark" x="42" y="61"/>
-          <use href="#spark" x="80" y="74"/>
-          <use href="#spark" x="65" y="-62"/>
-          <use href="#spark" x="31" y="-98"/>
-          <use href="#spark" x="-60" y="66"/>
-          <use href="#spark" x="-99" y="56"/>
-          <use href="#spark" x="57" y="-82"/>
-          <use href="#spark" x="-92" y="-43"/>
-          <use href="#spark" x="-69" y="-26"/>
-          <use href="#spark" x="-41" y="88"/>
-          <use href="#spark" x="35" y="-51"/>
-          <use href="#spark" x="34" y="101"/>
-          <use href="#spark" x="-36" y="50"/>
-          <use href="#spark" x="89" y="-47"/>
-        </g>
-        <circle r="119" fill="none" stroke="#ffedb2" opacity=".36"/>
-        <circle r="54" fill="none" stroke="#ffedb2" opacity=".6"/>
-        <circle r="45" fill="#12132d" stroke="url(#gold)" stroke-width="3"/>
-        <path d="M0 -65L13 -29 37 -37 29 -13 65 0 29 13 37 37 13 29 0 65 -13 29 -37 37 -29 13 -65 0 -29 -13 -37 -37 -13 -29Z" fill="url(#gold)" stroke="#753f26"/>
-        <path d="M0 -52L8 -22 0 0 52 0 22 8 0 0 0 52 -8 22 0 0 -52 0 -22 -8Z" fill="#804021"/>
-        <circle r="28" fill="#211333" stroke="#ffefad" stroke-width="2"/>
-        <path d="M0 -24L21 -12V12L0 24 -21 12V-12Z" fill="#2795b6"/>
-        <path d="M0 -24L21 -12 0 0 -21 -12Z" fill="#abffff"/>
-        <path d="M0 0L21 -12V12L0 24Z" fill="#2248a2"/>
-        <path d="M0 0L21 12 0 24 -21 12Z" fill="#152d80"/>
-        <path d="M0 -15L13 -7 10 9 -10 9 -13 -7Z" fill="#5fe7ef"/>
-        <use href="#spark" transform="translate(-6 -6) scale(2)"/>
-      </svg>
-      <svg class="needle" viewBox="0 0 60 68" aria-hidden="true">
-        <path d="M30 66L4 15 19 4H41L56 15Z" fill="#582b27" stroke="#ffdc83" stroke-width="2"/>
-        <path d="M30 61L8 16 30 10Z" fill="#fff7bb"/><path d="M30 61L52 16 30 10Z" fill="#e88932"/>
-        <path d="M30 0L44 16 30 34 16 16Z" fill="#f34168" stroke="#fff2ac" stroke-width="3"/>
-        <path d="M30 3L30 29 19 16Z" fill="#ff9a93"/>
-      </svg>
+      <svg id="wheel" viewBox="-160 -160 320 320" aria-hidden="true"></svg>
+      <svg class="needle" viewBox="0 0 60 68" aria-hidden="true"><path d="M30 67L6 12 17 2H43L54 12Z" fill="#fff"/><path d="M30 58L11 13 30 7Z" fill="#ffbe70"/><path d="M30 58L49 13 30 7Z" fill="#ff541a"/></svg>
     </div>
     <output id="drawResult" aria-live="polite"></output>
     <div id="odds"></div>
@@ -567,6 +517,6 @@
     <div id="detailBar"></div>
     <button type="button" id="drawStart">开始抽奖</button>
   </dialog>
-  <script type="module" src="js/student.js?v=1.4.1"></script>
+  <script type="module" src="js/student.js?v=14maple2"></script>
 </body>
 </html>
