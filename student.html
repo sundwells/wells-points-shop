@@ -1,11 +1,12 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>我的积分 · Wells' Points Shop</title>
-  <link rel="stylesheet" href="css/style.css?v=14maple2">
-  <style>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>我的积分 · Wells' Points Shop</title>
+<link href="css/style.css?v=14flight6" rel="stylesheet"/>
+<style>
     #equipmentCard {padding:18px 22px;border-radius:20px;background:linear-gradient(115deg,#fff,#f1f8f1);border:1px solid #ddeade;margin:16px 0;overflow-wrap:anywhere}
     #equipmentCard h3 {margin:0 0 12px}
     #refreshShop {float:right;font-size:13px;padding:5px 10px;background:#e2efe6;color:#315340;border:0;border-radius:10px}
@@ -48,475 +49,186 @@
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="index.html"><i class="wells-mark" aria-hidden="true"></i> Wells' Points Shop</a>
-    <a class="text-link" href="index.html">返回</a>
-  </header>
-
-  <div id="loginPanel">
-
-  <p class="eyebrow">STUDENT ACCESS</p><h1>学生登录</h1><form id="loginForm"><label for="accessCode">学生 PIN</label>
-
-    <input
-      id="accessCode"
-      type="text"
-      placeholder="请输入学生PIN"
-      autocomplete="off"
-    >
-
-    <button type="submit">
+<header class="topbar">
+<a class="brand" href="index.html"><i aria-hidden="true" class="wells-mark"></i> Wells' Points Shop</a>
+<a class="text-link" href="index.html">返回</a>
+</header>
+<div id="loginPanel">
+<p class="eyebrow">STUDENT ACCESS</p><h1>学生登录</h1><form id="loginForm"><label for="accessCode">学生 PIN</label>
+<input autocomplete="off" id="accessCode" placeholder="请输入学生 PIN" type="text"/>
+<button type="submit">
       登录
     </button>
-
-  </form>
-
-  <p id="loginMessage"></p>
-
+</form>
+<p id="loginMessage"></p>
 </div>
-
-
-<div
-  id="appPanel"
-  class="hidden"
->
-  <main class="student-main">
-
-  <!-- =========================
-       顶部个人信息
-  ========================== -->
-
-  <section class="student-profile-card">
-
-    <div class="student-profile-main">
-
-      <div class="student-avatar">
-        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M0 8l12-6 12 6-12 6zM5 12l7 3.5 7-3.5v6l-7 3-7-3zM21 11h2v8h-2z"/></svg>
-      </div>
-
-      <div>
-
-        <h2 id="studentName">
-          同学
-        </h2>
-
-        <p id="studentClass">
-          --
-        </p>
-
-      </div>
-
-    </div>
-
-    <div class="student-points-box">
-
-      <span>
-        我的积分
-      </span>
-
-      <strong id="currentPoints">
-        0
-      </strong>
-
-      <small>
-        当前可用积分
-      </small>
-
-      <div class="daily-points-stat">
-        <span>日均积分</span>
-        <strong id="dailyAveragePoints">0</strong>
-        <small>分 / 天</small>
-      </div>
-      <button id="drawEntry" type="button" disabled>豪赌抽奖</button>
-      <small id="drawHint"></small>
-
-    </div>
-
-  </section>
-
-
-  <!-- =========================
-     奖品货架
-========================= -->
-
-<section id="equipmentCard">
-  <button type="button" id="refreshShop">刷新权益</button>
-  <h3>当前装备持有</h3>
-  <div id="gear"></div>
-  <p id="effects"></p>
+<div class="hidden" id="appPanel">
+<main class="student-main"><div class="account">
+<div class="identity"><strong id="studentName"></strong><small id="studentClass"></small></div>
+<div class="wallet">我的积分 <strong id="currentPoints">0</strong></div>
+<div class="draws"><button disabled="" id="drawEntry">豪赌抽奖</button><small id="drawHint"></small></div>
+<button id="logoutBtn">退出</button></div>
+<nav aria-label="学生导航" id="studentNav"><button aria-controls="store" aria-pressed="true" data-go="store" type="button">商城</button><button aria-controls="events" aria-pressed="false" data-go="events" type="button">班级动态</button><button aria-controls="ranks" aria-pressed="false" data-go="ranks" type="button">排行榜</button><button aria-controls="ledger" aria-pressed="false" data-go="ledger" type="button">积分记录</button><button aria-controls="locker" aria-pressed="false" data-go="locker" type="button">我的装备</button></nav><section class="ward" id="store">
+<div class="shelfTop"><span>POINTS SHOP</span><div aria-label="奖品视图" class="switcher" role="group">
+<button aria-pressed="true" data-layout="stage"><svg aria-hidden="true" fill="currentColor" height="24" viewbox="0 0 24 24" width="24"><path d="M5 4h14v16H5zM1 6h2v12H1zm20 0h2v12h-2z"></path></svg>展台</button>
+<button aria-pressed="false" data-layout="tiles"><svg aria-hidden="true" fill="currentColor" height="24" viewbox="0 0 24 24" width="24"><path d="M2 2h9v9H2zm11 0h9v9h-9zM2 13h9v9H2zm11 0h9v9h-9z"></path></svg>平铺</button></div></div>
+<div class="arena"><div aria-label="浏览奖品" id="rewardShelf"></div><div hidden="" id="showControls">
+<button aria-label="上一件" value="-1"><svg aria-hidden="true" fill="currentColor" height="24" viewbox="0 0 24 24" width="24"><path d="M3 11h14l-6-6 1.5-1.5L21 12l-8.5 8.5L11 19l6-6H3Z"></path></svg></button><span id="position"></span>
+<button aria-label="下一件" value="1"><svg aria-hidden="true" fill="currentColor" height="24" viewbox="0 0 24 24" width="24"><path d="M3 11h14l-6-6 1.5-1.5L21 12l-8.5 8.5L11 19l6-6H3Z"></path></svg></button>
+<span aria-live="polite" id="announce"></span></div></div>
+<div aria-label="选择奖品" id="strip"></div>
 </section>
-<section class="reward-shop-section">
-
-  <div class="section-title-row reward-shop-header">
-
-    <div>
-      <h3>
-        奖品货架
-      </h3>
-
-      <p>
-        用积分兑换你喜欢的奖励
-      </p>
-    </div>
-
-    <div class="switcher" role="group" aria-label="奖品视图">
-          <button data-layout="stage" aria-pressed="true"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M5 4h14v16H5zM1 6h2v12H1zm20 0h2v12h-2z"/></svg>展台</button>
-          <button data-layout="tiles" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M2 2h9v9H2zm11 0h9v9h-9zM2 13h9v9H2zm11 0h9v9h-9z"/></svg>平铺</button></div>
-
-  </div>
-
-
-  <!-- 距离下一个奖品 -->
-
-  <!-- 商品列表 -->
-
-  <div
-    id="rewardShelf"
-    class="reward-shelf"
-  >
-
-    <p class="muted">
-      正在加载……
-    </p>
-
-  </div><div id="showControls" hidden>
-        <button value="-1" aria-label="上一件"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M3 11h14l-6-6 1.5-1.5L21 12l-8.5 8.5L11 19l6-6H3Z"/></svg></button><span id="position"></span>
-        <button value="1" aria-label="下一件"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M3 11h14l-6-6 1.5-1.5L21 12l-8.5 8.5L11 19l6-6H3Z"/></svg></button>
-        <span id="announce" aria-live="polite"></span></div><div class="next-reward-inline">
-
-    <div class="next-reward-inline-title">
-      <span><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M5 4h14v16H5zM1 6h2v12H1zm20 0h2v12h-2z"/></svg></span>
-
-      <div>
-        <strong>
-          距离下一个奖品
-        </strong>
-
-        <small>
-          再努力一点，就能兑换它啦
-        </small>
-      </div>
-    </div>
-
-
-    <div id="nextRewardContent">
-
-      <p class="muted">
-        正在计算……
-      </p>
-
-    </div>
-
-  </div>
-
-
-  
-
-</section>
-
-
-  <!-- =========================
-       首页两个额外区块
-  ========================== -->
-
-  <section class="student-home-grid">
-
-
-    <!-- 排行榜 -->
-
-    <div class="home-widget">
-
-      <div class="widget-title">
-
-        <h3>
-          🏆 班级排行榜
+<section class="ward report" hidden="" id="events"><div class="home-widget">
+<div class="widget-title">
+<h3>
+           班级兑换动态
         </h3>
-
-        <span>
+</div>
+<div class="exchange-marquee" id="exchangeHistory">
+<p class="muted">
+          正在加载……
+        </p>
+</div>
+</div></section>
+<section class="ward report" hidden="" id="ranks"><div class="home-widget">
+<div class="widget-title">
+<h3>
+           班级排行榜
+        </h3>
+<span>
           TOP 5
         </span>
-
-      </div>
-
-      <div id="leaderboardList">
-
-        <p class="muted">
+</div>
+<div id="leaderboardList">
+<p class="muted">
           正在加载……
         </p>
-
-      </div>
-
-    </div>
-
-
-    <!-- 兑换动态 -->
-
-    <div class="home-widget">
-
-      <div class="widget-title">
-
-        <h3>
-          🎁 班级兑换动态
-        </h3>
-
-      </div>
-
-      <div
-        id="exchangeHistory"
-        class="exchange-marquee"
-      >
-
-        <p class="muted">
-          正在加载……
-        </p>
-
-      </div>
-
-    </div>
-
-
-  </section>
-
-
-  <!-- =========================
-       积分明细
-  ========================== -->
-
-  <section class="student-section">
-
-    <div class="section-title-row">
-
-      <h3>
-        📋 积分明细
+</div>
+</div></section>
+<section class="ward report" hidden="" id="ledger"><header>日均积分　<b id="dailyAveragePoints"></b> 分 / 天</header><section class="student-section">
+<div class="section-title-row">
+<h3>
+         积分明细
       </h3>
-
-    </div>
-
-    <div id="pointRecords">
-
-      <p class="muted">
+</div>
+<div id="pointRecords">
+<p class="muted">
         正在加载……
       </p>
-
-    </div>
-
-  </section>
-
-
-  
-
-
-  <!-- =========================
-       我的兑换申请
-  ========================== -->
-
-  <section class="student-section">
-
-    <div class="section-title-row">
-
-      <h3>
-        📦 我的兑换申请
+</div>
+</section></section>
+<section class="ward report" hidden="" id="locker"><section id="equipmentCard">
+<button id="refreshShop" type="button">刷新权益</button>
+<h3>当前装备持有</h3>
+<div id="gear"></div>
+<p id="effects"></p>
+</section><div id="nextRewardContent"></div><section class="student-section">
+<div class="section-title-row">
+<h3>
+         我的兑换申请
       </h3>
-
-    </div>
-
-    <div id="myRedemptions">
-
-      <p class="muted">
+</div>
+<div id="myRedemptions">
+<p class="muted">
         暂无兑换记录
       </p>
-
-    </div>
-
-  </section>
-
-
-</main>
-
+</div>
+</section></section></main>
 <!-- =========================
      兑换确认弹窗
 ========================= -->
-
-<div
-  id="redeemModal"
-  class="redeem-modal hidden"
->
-
-  <div
-    class="redeem-modal-backdrop"
-    data-close-redeem-modal
-  ></div>
-
-
-  <div
-    class="redeem-modal-card"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="redeemModalTitle"
-  >
-
-    <button
-      id="closeRedeemModal"
-      class="redeem-modal-close"
-      type="button"
-      aria-label="关闭"
-    >
+<div class="redeem-modal hidden" id="redeemModal">
+<div class="redeem-modal-backdrop" data-close-redeem-modal=""></div>
+<div aria-labelledby="redeemModalTitle" aria-modal="true" class="redeem-modal-card" role="dialog">
+<button aria-label="关闭" class="redeem-modal-close" id="closeRedeemModal" type="button">
       ×
     </button>
-
-
-    <div class="redeem-modal-image-box">
-
-      <img
-        id="redeemModalImage"
-        src=""
-        alt=""
-      >
-
-      <div
-        id="redeemModalPlaceholder"
-        class="redeem-modal-placeholder"
-      >
-        🎁
+<div class="redeem-modal-image-box">
+<img alt="" id="redeemModalImage" src=""/>
+<div class="redeem-modal-placeholder" id="redeemModalPlaceholder">
+        
       </div>
-
-    </div>
-
-
-    <div class="redeem-modal-content">
-
-      <p class="redeem-modal-label">
+</div>
+<div class="redeem-modal-content">
+<p class="redeem-modal-label">
         确认兑换
       </p>
-
-      <h3 id="redeemModalTitle">
+<h3 id="redeemModalTitle">
         奖品名称
       </h3>
-
-      <p
-        id="redeemModalDescription"
-        class="redeem-modal-description"
-      ></p>
-
-
-      <div class="redeem-points-summary">
-
-        <div class="redeem-points-item">
-
-          <span>
+<p class="redeem-modal-description" id="redeemModalDescription"></p>
+<div class="redeem-points-summary">
+<div class="redeem-points-item">
+<span>
             当前积分
           </span>
-
-          <strong id="redeemCurrentPoints">
+<strong id="redeemCurrentPoints">
             0
           </strong>
-
-        </div>
-
-
-        <div class="redeem-points-arrow">
+</div>
+<div class="redeem-points-arrow">
           −
         </div>
-
-
-        <div class="redeem-points-item cost">
-
-          <span>
+<div class="redeem-points-item cost">
+<span>
             本次消耗
           </span>
-
-          <strong id="redeemCost">
+<strong id="redeemCost">
             0
           </strong>
-
-        </div>
-
-
-        <div class="redeem-points-arrow">
+</div>
+<div class="redeem-points-arrow">
           =
         </div>
-
-
-        <div class="redeem-points-item remaining">
-
-          <span>
+<div class="redeem-points-item remaining">
+<span>
             兑换后
           </span>
-
-          <strong id="redeemRemainingPoints">
+<strong id="redeemRemainingPoints">
             0
           </strong>
-
-        </div>
-
-      </div>
-
-
-      <div class="redeem-warning">
-
-        <span>ℹ️</span>
-
-        <p>
+</div>
+</div>
+<div class="redeem-warning">
+<span>ℹ️</span>
+<p>
           提交后将进入教师审核，审核通过后才会正式扣除积分。
         </p>
-
-      </div>
-
-
-      <p
-        id="redeemModalMessage"
-        class="redeem-modal-message"
-      ></p>
-
-
-      <div class="redeem-modal-actions">
-
-        <button
-          id="cancelRedeemModal"
-          class="ghost-btn"
-          type="button"
-        >
+</div>
+<p class="redeem-modal-message" id="redeemModalMessage"></p>
+<div class="redeem-modal-actions">
+<button class="ghost-btn" id="cancelRedeemModal" type="button">
           再想想
         </button>
-
-
-        <button
-          id="confirmRedeemModal"
-          class="primary-btn"
-          type="button"
-        >
+<button class="primary-btn" id="confirmRedeemModal" type="button">
           确认申请
         </button>
-
-      </div>
-
-    </div>
-
-  </div>
-
+</div>
+</div>
+</div>
 </div>
 </div>
 <footer class="site-footer">
-
-  <strong>Wells' Points Shop</strong>
-  <br>
+<strong>Wells' Points Shop</strong>
+<br/>
 
   © 2026 Wells. All Rights Reserved.
 
 </footer>
-  <dialog id="drawDialog" aria-labelledby="drawTitle">
-    <button type="button" id="drawClose" aria-label="关闭">×</button>
-    <div class="starTitle">✦　 A S T R A L　 ✦</div>
-    <h2 id="drawTitle">豪赌抽奖</h2>
-    <div class="wheelFrame">
-      <svg id="wheel" viewBox="-160 -160 320 320" aria-hidden="true"></svg>
-      <svg class="needle" viewBox="0 0 60 68" aria-hidden="true"><path d="M30 67L6 12 17 2H43L54 12Z" fill="#fff"/><path d="M30 58L11 13 30 7Z" fill="#ffbe70"/><path d="M30 58L49 13 30 7Z" fill="#ff541a"/></svg>
-    </div>
-    <output id="drawResult" aria-live="polite"></output>
-    <div id="odds"></div>
-    <div class="detailLabel">15 – 60 分奖区 · 占全盘 5% · 展开放大 20 倍</div>
-    <div id="detailBar"></div>
-    <button type="button" id="drawStart">开始抽奖</button>
-  </dialog>
-  <script type="module" src="js/student.js?v=14maple2"></script>
+<dialog aria-labelledby="drawTitle" id="drawDialog">
+<button aria-label="关闭" id="drawClose" type="button">×</button>
+<div class="starTitle">✦　 A S T R A L　 ✦</div>
+<h2 id="drawTitle">豪赌抽奖</h2>
+<div class="wheelFrame">
+<svg aria-hidden="true" id="wheel" viewbox="-160 -160 320 320"></svg>
+<svg aria-hidden="true" class="needle" viewbox="0 0 60 68"><path d="M30 67L6 12 17 2H43L54 12Z" fill="#fff"></path><path d="M30 58L11 13 30 7Z" fill="#ffbe70"></path><path d="M30 58L49 13 30 7Z" fill="#ff541a"></path></svg>
+</div>
+<output aria-live="polite" id="drawResult"></output>
+<div id="odds"></div>
+<div class="detailLabel">15 – 60 分奖区 · 占全盘 5% · 展开放大 20 倍</div>
+<div id="detailBar"></div>
+<button id="drawStart" type="button">开始抽奖</button>
+</dialog>
+<script src="js/student.js?v=14flight6" type="module"></script>
 </body>
 </html>
