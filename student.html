@@ -5,7 +5,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>我的积分 · Wells' Points Shop</title>
-<link href="css/style.css?v=14flight8" rel="stylesheet"/>
+<link href="css/style.css?v=14flight9" rel="stylesheet"/>
 <style>
     #equipmentCard {padding:18px 22px;border-radius:20px;background:linear-gradient(115deg,#fff,#f1f8f1);border:1px solid #ddeade;margin:16px 0;overflow-wrap:anywhere}
     #equipmentCard h3 {margin:0 0 12px}
@@ -82,9 +82,9 @@
 <div class="widget-title">
 <h3>
            班级兑换动态
-        </h3>
+        </h3><button id="feedRefresh">刷新动态</button>
 </div>
-<div class="exchange-marquee" id="exchangeHistory">
+<p id="feedStatus" role="status">本班本学年最近 30 笔已通过的兑换</p><div class="exchange-marquee" id="exchangeHistory">
 <p class="muted">
           正在加载……
         </p>
@@ -229,6 +229,6 @@
 <div id="detailBar"></div>
 <button id="drawStart" type="button">开始抽奖</button>
 </dialog>
-<script src="js/student.js?v=14flight8" type="module"></script>
+<script src="js/student.js?v=14history1" type="module"></script>
 </body>
 </html>
