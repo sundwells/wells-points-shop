@@ -1636,6 +1636,8 @@ async function loadTodayRecords() {
         description,
         points,
         record_date,
+        class_name_at_time,
+        academic_year_start_at_time,
         students (
           name,
           student_number
@@ -1723,6 +1725,7 @@ async function loadTodayRecords() {
             ${escapeHtml(
               record.description
             )}
+            · ${historyLabel(record)}
 
             ·
 
