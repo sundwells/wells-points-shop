@@ -1823,3 +1823,42 @@ function schoolMessage(message, confirmAction = false) {
 function schoolConfirm(message) {
   return schoolMessage(message, true);
 }
+
+const feed = document.getElementById('exchangeHistory');
+feed.tabIndex = 0;
+feed.setAttribute('aria-label','班级兑换动态列表');
+let scrollTimer;
+let feedVisible = false;
+let interacting = false;
+function scheduleFeed(delay = 1800) {
+  clearTimeout(scrollTimer);
+  if (!feedVisible || interacting || noMotion.matches || document.hidden) return;
+  const limit = feed.scrollHeight - feed.clientHeight;
+  if (limit <= 1) return;
+  scrollTimer = setTimeout(() => {
+    if (feed.scrollTop >= limit - 1) {
+      feed.scrollTop = 0;
+      scheduleFeed();
+    } else {
+      feed.scrollTop += 1;
+      scheduleFeed(feed.scrollTop >= limit - 1 ? 2200 : 45);
+    }
+  },delay);
+}
+new IntersectionObserver(([entry]) => {
+  feedVisible = entry.isIntersecting;
+  scheduleFeed();
+}).observe(feed);
+new ResizeObserver(() => scheduleFeed()).observe(feed);
+new MutationObserver(() => {
+  feed.scrollTop = 0;
+  scheduleFeed();
+}).observe(feed,{childList:true});
+for (const type of ['mouseenter','focus','touchstart']) {
+  feed.addEventListener(type,()=>{interacting=true;clearTimeout(scrollTimer)}, {passive:true});
+}
+for (const type of ['mouseleave','blur','touchend','touchcancel']) {
+  feed.addEventListener(type,()=>{interacting=feed.matches(':focus') || (matchMedia('(hover:hover)').matches && feed.matches(':hover'));scheduleFeed()}, {passive:true});
+}
+noMotion.addEventListener('change',()=>scheduleFeed());
+document.addEventListener('visibilitychange',()=>scheduleFeed());
