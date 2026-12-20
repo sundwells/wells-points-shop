@@ -325,7 +325,11 @@ const drawResult = document.querySelector("#drawResult");
 const wheel = document.querySelector("#wheel");
 const prizes = [0, 1, 10, 15, 20, 30, 60];
 const probabilities = [45, 40, 10, 3, 1.5, 0.45, 0.05];
-const step = 360 / prizes.length;
+const colors = ["#56639b","#168f99","#9754dc","#e76392","#ff8844","#6af6ff","#ffde57"];
+const sectors = probabilities.map((chance,index) => {
+  const start = probabilities.slice(0,index).reduce((sum,value) => sum + value, 0) * 3.6;
+  return {start, end:start + chance * 3.6, center:start + chance * 1.8};
+});
 
 function renderInventory() {
   const gear = portalData.equipment;
@@ -342,22 +346,36 @@ function renderInventory() {
 }
 
 function buildWheel() {
-  const offset = 143 * Math.sin(Math.PI / prizes.length);
-  const height = 143 * Math.cos(Math.PI / prizes.length);
-  document.querySelector("#sectors").innerHTML = prizes.map((points, index) => `
-    <g transform="rotate(${index * step})" text-anchor="middle" font-weight="bold"
-       fill="${index % 2 ? "#fff2c4" : "#173e34"}">
-      <path d="M0 0 L${-offset} ${-height} A143 143 0 0 1 ${offset} ${-height}Z"
-        fill="${points === 60 ? "url(#gold)" : index % 2 ? "#246356" : "#fff3d4"}"
-        stroke="#cf9d58" stroke-width="1.5"/>
-      <text y="-95" font-size="29">${points}</text>
-      <text y="-72" font-size="13">${probabilities[index]}%</text>
-    </g>`).join("");
+  const polar = angle => {
+    const radians = angle * Math.PI / 180;
+    return [137 * Math.sin(radians), -137 * Math.cos(radians)].join(" ");
+  };
+  const slices = sectors.map(({start,end,center},index) => {
+    const paint = index < 3 ? `url(#paint${index})` : colors[index];
+    const label = index < 3 ? `
+      <g transform="rotate(${center}) translate(0 -94) rotate(${index === 2 ? 0 : -center})"
+         text-anchor="middle" fill="#fff8df" font-weight="bold">
+        <text font-family="Georgia" font-size="${index === 2 ? 24 : 40}" y="6">${prizes[index]}</text>
+        <text font-size="11" y="24">${probabilities[index]}%</text>
+      </g>` : "";
+    return `<path fill="${paint}" d="M0 0 L${polar(start)} A137 137 0 0 1 ${polar(end)}Z"/>${label}`;
+  });
+  const repeats = (count,shape) => Array.from({length:count},(_,index) =>
+    `<g transform="rotate(${index * 360 / count})">${shape}</g>`).join("");
+  document.querySelector("#sectors").innerHTML = slices.join("") +
+    repeats(60,'<path d="M0 -136v4" stroke="#fff9c2" opacity=".6"/>') +
+    repeats(12,'<path d="M-3 -127L0 -133 3 -127 0 -121Z" fill="#ffedaa"/>') +
+    repeats(24,'<circle cy="-148" r="3.8" fill="#95552d"/><circle cy="-148" r="2.6" fill="#fff6cb"/>');
+  document.querySelector("#odds").innerHTML = prizes.map((value,index) =>
+    `<div style="--gem:${colors[index]}"><b>${value} 分</b><span>${probabilities[index]}%</span></div>`).join("");
+  document.querySelector("#detailBar").innerHTML = probabilities.slice(3).map((chance,index) =>
+    `<i style="background:${colors[index+3]};width:${chance*20}%"></i>`).join("");
 }
 
 drawEntry.onclick = () => {
   buildWheel();
-  wheel.style.transform = "";
+  drawDialog.classList.remove("revealed");
+  wheel.style.transform = "rotate(0deg)";
   drawResult.textContent = `可用 ${portalData.draws.length} 次 · 每次消耗一次技能`;
   drawStart.disabled = false;
   drawStart.textContent = "开始抽奖";
@@ -380,13 +398,21 @@ drawStart.onclick = async () => {
     portalData.draws.shift();
     portalData.last_prize = points;
     drawResult.textContent = "开奖中…";
-    const stop = `rotate(${1800 - prizes.indexOf(points) * step}deg)`;
+    const index = prizes.indexOf(points);
+    const angle = 2160 - sectors[index].center;
+    const stop = `rotate(${angle}deg)`;
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches && wheel.animate) {
-      const motion = wheel.animate([{transform: "rotate(0deg)"}, {transform: stop}],
-        {duration: 3600, easing: "cubic-bezier(.15,.63,.15,1)"});
+      const motion = wheel.animate([
+        {transform: "rotate(0deg)", easing:"cubic-bezier(.45,0,.7,1)", offset:0},
+        {transform: "rotate(-12deg)", easing:"cubic-bezier(.16,.65,.29,1)", offset:.08},
+        {transform: stop}
+      ], {duration:4200});
       await motion.finished.catch(() => {});
     }
     wheel.style.transform = stop;
+    document.querySelector("#odds").children[index].classList.add("selected");
+    if (index >= 3) document.querySelector("#detailBar").children[index-3].classList.add("picked");
+    drawDialog.classList.add("revealed");
     renderInventory();
     drawResult.textContent = points ? `获得 ${points} 积分，已入账！` : "本次抽中 0 积分";
     drawStart.textContent = "本次抽奖已完成";
