@@ -183,6 +183,9 @@ logoutBtn?.addEventListener(
     accessCode = "";
 
     portalData = null;
+    featured = 0;
+    layout = 'stage';
+    changeTab('store');
 
     appPanel.classList.add(
       "hidden"
@@ -846,26 +849,103 @@ const viewButtons = document.querySelectorAll('[data-layout]');
 let featured = 0;
 let layout = 'stage';
 
-function showReward(step = 0) {
-  const cards = [...shelf.querySelectorAll('.reward-card')];
-  const single = layout === 'stage';
-  controls.hidden = !single || cards.length < 2;
-  if (!cards.length) return;
-  featured = (featured + step + cards.length) % cards.length;
-  shelf.dataset.layout = layout;
-  shelf.tabIndex = single ? 0 : -1;
-  cards.forEach((card, index) => {
-    card.hidden = single && index !== featured;
-  });
-  viewButtons.forEach(button => button.setAttribute('aria-pressed', button.dataset.layout === layout));
-  const current = cards[featured];
-  document.querySelector('#position').textContent = (featured + 1) + ' / ' + cards.length;
-  document.querySelector('#announce').textContent = current.querySelector('h4').textContent;
-  if (single && current.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    current.animate([{opacity:.18,transform:'translateX(' + (step * 46) + 'px) scale(.975)'},{opacity:1,transform:'none'}],
-      {duration:420,easing:'cubic-bezier(.2,.78,.2,1)'});
-  }
+const rail = document.querySelector('#strip');
+const nav = document.querySelector('#studentNav');
+const noMotion = matchMedia('(prefers-reduced-motion: reduce)');
+function changeTab(id) {
+  nav.querySelectorAll('[data-go]').forEach(tab => tab.setAttribute('aria-pressed',tab.dataset.go===id));
+  for (const panel of document.querySelectorAll('.ward')) panel.hidden = panel.id !== id;
+  if (!noMotion.matches) document.getElementById(id).animate([{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'none'}],{duration:250});
 }
+nav.addEventListener('click',event=>{
+  const tab=event.target.closest('[data-go]');
+  if (tab) changeTab(tab.dataset.go);
+});
+function showReward(step=0) {
+  const cards=[...shelf.querySelectorAll('.reward-card')];
+  const single=layout==='stage';
+  controls.hidden=!single || cards.length<2;
+  rail.hidden=controls.hidden;
+  shelf.dataset.layout=layout;
+  shelf.tabIndex=single ? 0 : -1;
+  viewButtons.forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.layout===layout));
+  if(!cards.length)return;
+  featured=(featured+step+cards.length)%cards.length;
+  cards.forEach((card,i)=>{
+    card.hidden=single && i!==featured;
+    if(!rail.children[i]){
+      const title=card.querySelector('h4').textContent.trim();
+      const button=document.createElement('button');
+      button.type='button';
+      button.title=title;
+      button.setAttribute('aria-label',title);
+      const img=card.querySelector('img');
+      if(img){
+        button.append(img.cloneNode());
+        const mount=document.createElement('div');
+        mount.className='artifact';
+        img.before(mount);
+        mount.append(img);
+        if(title.includes('三菱概念签字笔')){
+          const cut=()=>mount.classList.toggle('cutout',Math.abs(img.naturalWidth/img.naturalHeight-723/1189)<.002);
+          img.addEventListener('load',cut);
+          if(img.complete)cut();
+        }
+      }
+      else button.textContent=i+1;
+      button.onclick=()=>showReward(i-featured);
+      rail.append(button);
+      const heading=card.querySelector('h4');
+      const split=title.indexOf('：');
+      if(split>0){
+        const badge=document.createElement('span');
+        badge.className='kind';
+        badge.textContent=title.slice(0,split);
+        heading.before(badge);
+        const rest=title.slice(split+1);
+        heading.textContent=rest.split('（')[0];
+        if(rest.includes('（')){
+          const tag=document.createElement('small');
+          tag.textContent=rest.slice(rest.indexOf('（')+1,-1);
+          heading.after(tag);
+        }
+      }
+    }
+    rail.children[i].setAttribute('aria-pressed',i===featured);
+  });
+  const current=cards[featured];
+  const tile=rail.children[featured];
+  if(single)rail.scrollTo({left:tile.offsetLeft-(rail.clientWidth-tile.offsetWidth)/2,behavior:noMotion.matches?'instant':'smooth'});
+  document.querySelector('#position').textContent=String(featured+1).padStart(2,'0')+' / '+cards.length;
+  document.querySelector('#announce').textContent=tile.title;
+  if(!single || noMotion.matches)return;
+  const box=current.querySelector('.reward-image-box');
+  const mount=box.querySelector('.artifact');
+  if(mount) {
+    mount.classList.remove('shimmer');
+    void mount.offsetWidth;
+    mount.classList.add('shimmer');
+  }
+  const sign=Math.sign(step)||1;
+  box.getAnimations().forEach(a=>a.cancel());
+  box.animate([
+    {opacity:0,transform:'translate3d('+sign*120+'px,0,-160px) rotateY('+sign*38+'deg)',filter:'blur(9px)'},
+    {opacity:1,transform:'translate3d('+sign*-6+'px,-3px,10px) rotateY(-3deg)',filter:'blur(0)',offset:.75},
+    {opacity:1,transform:'none',filter:'none'}
+  ],{duration:580,easing:'cubic-bezier(.16,.73,.28,1)'});
+  current.querySelector('.reward-card-body').animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:400});
+}
+shelf.addEventListener('pointermove',e=>{
+  if(layout!=='stage'||e.pointerType!=='mouse'||noMotion.matches)return;
+  const rect=shelf.getBoundingClientRect();
+  shelf.style.setProperty('--yaw',((e.clientX-rect.left)/rect.width-.5)*19+'deg');
+  shelf.style.setProperty('--pitch',(.5-(e.clientY-rect.top)/rect.height)*12+'deg');
+});
+shelf.addEventListener('pointerleave',()=>{
+  shelf.style.removeProperty('--yaw');
+  shelf.style.removeProperty('--pitch');
+});
+
 viewButtons.forEach(button => button.onclick = () => {
   layout = button.dataset.layout;
   showReward();
@@ -892,6 +972,7 @@ shelf.addEventListener('touchend', event => {
 
 function renderRewards() {
   controls.hidden = true;
+  rail.replaceChildren();
 
   const container =
     document.querySelector(
