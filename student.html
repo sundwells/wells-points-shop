@@ -5,7 +5,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>我的积分 · Wells' Points Shop</title>
-<link href="css/style.css?v=14audit2" rel="stylesheet"/>
+<link href="css/style.css?v=14ui2030" rel="stylesheet"/>
 <style>
     #equipmentCard {padding:18px 22px;border-radius:20px;background:linear-gradient(115deg,#fff,#f1f8f1);border:1px solid #ddeade;margin:16px 0;overflow-wrap:anywhere}
     #equipmentCard h3 {margin:0 0 12px}
@@ -47,6 +47,11 @@
     @keyframes prizeIn {0%{transform:scale(.85)}45%{transform:scale(1.12)}}
     @keyframes prizeRing {from{transform:scale(.55)}to{transform:scale(1.2);opacity:0}}
   </style>
+<style>
+#appPanel .account .identity{display:flex;flex-flow:row nowrap;align-items:baseline;gap:12px;white-space:nowrap}
+#appPanel .account .identity #studentName{font-size:clamp(26px,2.5vw,36px);font-weight:800}
+#appPanel .account .identity #studentClass{display:inline;font-size:clamp(16px,1.3vw,19px)}
+</style>
 </head>
 <body>
 <header class="topbar">
@@ -229,6 +234,6 @@
 <div id="detailBar"></div>
 <button id="drawStart" type="button">开始抽奖</button>
 </dialog>
-<script src="js/student.js?v=14audit2" type="module"></script>
+<script src="js/student.js?v=14ui2030" type="module"></script>
 </body>
 </html>
