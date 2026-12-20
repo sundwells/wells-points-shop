@@ -2437,6 +2437,12 @@ const editingRewardId =
     "#editingRewardId"
   );
 
+const rewardKind = document.querySelector("#rewardKind");
+const rewardEffect = document.querySelector("#rewardEffect");
+function syncEffectField() {
+  document.querySelector("#effectField").classList.toggle("hidden", rewardKind.value !== "equipment");
+}
+rewardKind.addEventListener("change", syncEffectField);
 const rewardName =
   document.querySelector(
     "#rewardName"
@@ -2493,6 +2499,9 @@ function openRewardModal(
     editingRewardId.value =
       reward.id;
 
+    rewardKind.value = reward.shop_kind ?? "normal";
+    rewardEffect.value = reward.equipment_effect ?? "";
+    syncEffectField();
     rewardName.value =
       reward.name ?? "";
 
@@ -2526,6 +2535,9 @@ function openRewardModal(
 
     editingRewardId.value = "";
 
+    rewardKind.value = "normal";
+    rewardEffect.value = "";
+    syncEffectField();
     rewardName.value = "";
 
     rewardCost.value = "";
@@ -2601,6 +2613,10 @@ document
   );
 
 async function saveRewardModal() {
+  const attributes = {
+    shop_kind: rewardKind.value,
+    equipment_effect: rewardKind.value === "equipment" ? rewardEffect.value.trim() : ""
+  };
 
   const name =
     rewardName.value.trim();
@@ -2672,6 +2688,7 @@ async function saveRewardModal() {
         await supabase
           .from("rewards")
           .update({
+            ...attributes,
 
             name,
 
@@ -2716,6 +2733,7 @@ async function saveRewardModal() {
         await supabase
           .from("rewards")
           .insert({
+            ...attributes,
 
             name,
 

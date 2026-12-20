@@ -203,17 +203,19 @@ logoutBtn?.addEventListener(
 // =====================================================
 
 async function loadStudentPortal() {
+  const requestedCode = accessCode;
 
   try {
 
     const { data, error } =
       await supabase.rpc(
-        "student_portal_v2",
+        "student_portal_v3",
         {
           p_access_code:
             accessCode
         }
-      );
+      ).abortSignal(AbortSignal.timeout(20000));
+    if (requestedCode !== accessCode) return false;
 
 
     if (error) {
@@ -282,6 +284,7 @@ async function loadStudentPortal() {
 // =====================================================
 
 function renderAll() {
+  renderInventory();
 
   renderStudent();
 
@@ -303,6 +306,99 @@ function renderAll() {
 // =====================================================
 // 学生信息
 // =====================================================
+
+const drawEntry = document.querySelector("#drawEntry");
+const refreshShop = document.querySelector("#refreshShop");
+refreshShop.onclick = async () => {
+  refreshShop.disabled = drawEntry.disabled = true;
+  refreshShop.textContent = "刷新中…";
+  const success = await loadStudentPortal();
+  refreshShop.textContent = success ? "已刷新" : "刷新失败，重试";
+  refreshShop.disabled = false;
+  if (portalData) renderInventory();
+  if (success) setTimeout(() => { if (!refreshShop.disabled) refreshShop.textContent = "刷新权益"; }, 1800);
+};
+const drawDialog = document.querySelector("#drawDialog");
+const drawStart = document.querySelector("#drawStart");
+const drawClose = document.querySelector("#drawClose");
+const drawResult = document.querySelector("#drawResult");
+const wheel = document.querySelector("#wheel");
+const prizes = [0, 1, 10, 15, 20, 30, 60];
+const probabilities = [45, 40, 10, 3, 1.5, 0.45, 0.05];
+const step = 360 / prizes.length;
+
+function renderInventory() {
+  const gear = portalData.equipment;
+  document.querySelector("#gear").innerHTML = gear.length
+    ? gear.map(item => `<span>${escapeHtml(item.name)} × ${item.quantity}</span>`).join("")
+    : "暂无永久装备";
+  const effects = gear.filter(item => item.effect).map(item => item.name + " · " + item.effect);
+  document.querySelector("#effects").textContent = "效果加成　" + (effects.join("\n") || "暂无");
+  const count = portalData.draws.length;
+  drawEntry.disabled = !count;
+  const last = portalData.last_prize;
+  document.querySelector("#drawHint").textContent =
+    (count ? `可用 ${count} 次` : "您尚无可用技能") + (last == null ? "" : ` · 上次 ${last} 分`);
+}
+
+function buildWheel() {
+  const offset = 143 * Math.sin(Math.PI / prizes.length);
+  const height = 143 * Math.cos(Math.PI / prizes.length);
+  document.querySelector("#sectors").innerHTML = prizes.map((points, index) => `
+    <g transform="rotate(${index * step})" text-anchor="middle" font-weight="bold"
+       fill="${index % 2 ? "#fff2c4" : "#173e34"}">
+      <path d="M0 0 L${-offset} ${-height} A143 143 0 0 1 ${offset} ${-height}Z"
+        fill="${points === 60 ? "url(#gold)" : index % 2 ? "#246356" : "#fff3d4"}"
+        stroke="#cf9d58" stroke-width="1.5"/>
+      <text y="-95" font-size="29">${points}</text>
+      <text y="-72" font-size="13">${probabilities[index]}%</text>
+    </g>`).join("");
+}
+
+drawEntry.onclick = () => {
+  buildWheel();
+  wheel.style.transform = "";
+  drawResult.textContent = `可用 ${portalData.draws.length} 次 · 每次消耗一次技能`;
+  drawStart.disabled = false;
+  drawStart.textContent = "开始抽奖";
+  drawDialog.showModal();
+};
+drawClose.onclick = () => drawDialog.close();
+drawDialog.oncancel = event => {
+  if (drawClose.disabled) event.preventDefault();
+};
+drawStart.onclick = async () => {
+  const ticket = portalData.draws[0];
+  if (!ticket || drawStart.disabled) return;
+  drawStart.disabled = drawClose.disabled = true;
+  drawResult.textContent = "正在确认抽奖资格…";
+  try {
+    const { data: points, error } = await supabase.rpc("spin_shop_draw", {
+      p_access_code: accessCode, p_redemption_id: ticket
+    }).abortSignal(AbortSignal.timeout(15000));
+    if (error || !prizes.includes(points)) throw error;
+    portalData.draws.shift();
+    portalData.last_prize = points;
+    drawResult.textContent = "开奖中…";
+    const stop = `rotate(${1800 - prizes.indexOf(points) * step}deg)`;
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches && wheel.animate) {
+      const motion = wheel.animate([{transform: "rotate(0deg)"}, {transform: stop}],
+        {duration: 3600, easing: "cubic-bezier(.15,.63,.15,1)"});
+      await motion.finished.catch(() => {});
+    }
+    wheel.style.transform = stop;
+    renderInventory();
+    drawResult.textContent = points ? `获得 ${points} 积分，已入账！` : "本次抽中 0 积分";
+    drawStart.textContent = "本次抽奖已完成";
+    if (!await loadStudentPortal()) drawResult.textContent += " · 请重新登录同步余额";
+  } catch {
+    drawResult.textContent = "结果未确认，请重试或重新登录查看";
+    drawStart.disabled = false;
+    drawStart.textContent = "重试";
+  } finally {
+    drawClose.disabled = false;
+  }
+};
 
 function renderStudent() {
 
