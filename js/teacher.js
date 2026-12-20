@@ -290,7 +290,40 @@ async function loadRedemptions() {
 
 }
 
+const auditSearch = document.querySelector("#auditSearch");
+const auditMatches = document.querySelector("#auditMatches");
+let auditRoster = [];
+let auditRequest = 0;
+
+function searchAudit() {
+  const term = auditSearch.value.trim();
+  auditMatches.replaceChildren();
+  auditMatches.hidden = !term;
+  document.querySelector("#redemptionAuditList").hidden = !!term;
+  if (!term) return;
+  const matches = auditRoster.filter(student => student.name.includes(term));
+  function showStudent(student) {
+    const title = document.createElement("strong");
+    title.textContent = student.name + " · " + student.student_number + "号 · 历年兑换";
+    const records = document.createElement("div");
+    auditMatches.replaceChildren(title, records);
+    loadPersonalOrders(records, student.id);
+  }
+  if (matches.length === 1) return showStudent(matches[0]);
+  if (!matches.length) auditMatches.textContent = "本班没有匹配的学生";
+  for (const student of matches) {
+    const option = document.createElement("button");
+    option.type = "button";
+    option.className = "ghost-btn small";
+    option.textContent = student.name + " · " + student.student_number + "号";
+    option.onclick = () => showStudent(student);
+    auditMatches.append(option);
+  }
+}
+auditSearch.addEventListener("input", searchAudit);
+
 async function loadRedemptionAudit() {
+  const request = ++auditRequest;
   if (!selectedClassId) {
     redemptionAuditRecords = [];
     renderRedemptionAudit();
@@ -300,10 +333,13 @@ async function loadRedemptionAudit() {
   const { data: classStudents, error: studentsError } =
     await supabase
       .from("students")
-      .select("id")
+      .select("id,name,student_number")
       .eq("class_id", selectedClassId);
 
+  if (request !== auditRequest) return;
   if (studentsError) throw studentsError;
+  auditRoster = classStudents ?? [];
+  searchAudit();
 
   const currentStudentIds = new Set(
     (classStudents ?? []).map(student => Number(student.id))
@@ -333,6 +369,7 @@ async function loadRedemptionAudit() {
     `)
     .order("requested_at", { ascending: false });
 
+  if (request !== auditRequest) return;
   if (redemptionResult.error) throw redemptionResult.error;
 
   const visibleRedemptions = (redemptionResult.data ?? []).filter(record =>
@@ -420,6 +457,7 @@ async function loadRedemptionAudit() {
     });
   });
 
+  if (request !== auditRequest) return;
   redemptionAuditRecords = visibleRedemptions.map(record => ({
     ...record,
     studentName:
@@ -492,6 +530,12 @@ currentClass.addEventListener(
 
     selectedClassId =
       Number(currentClass.value);
+    auditRequest++;
+    auditRoster = [];
+    auditSearch.value = "";
+    searchAudit();
+    redemptionAuditRecords = [];
+    renderRedemptionAudit();
     examAnalysisRequestId++;
     redemptionRequestId++;
     pendingRedemptions = [];
@@ -735,12 +779,8 @@ studentManagementList?.addEventListener("click", event => {
     studentButton.setAttribute("aria-expanded", String(!panel.hidden));
     if (!panel.hidden && !panel.dataset.initialized) {
       panel.dataset.initialized = "true";
-      panel.innerHTML = '<details><summary>历年兑换记录</summary><div></div></details><strong>历年积分记录</strong><div data-points-history></div>';
-      const details = panel.querySelector("details");
+      panel.innerHTML = '<strong>历年积分记录</strong><div data-points-history></div>';
       const id = Number(studentButton.dataset.studentRecords);
-      details.addEventListener("toggle", () => {
-        if (details.open && !details.lastElementChild.childElementCount) loadPersonalOrders(details.lastElementChild, id);
-      });
       loadStudentRecords(panel.lastElementChild, id);
     }
     return;

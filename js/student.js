@@ -445,7 +445,7 @@ function renderStudent() {
   document.querySelector(
     "#studentClass"
   ).textContent =
-    `${student.class_name} · ${student.student_number}号`;
+    `${student.class_name} / ${student.student_number}号`;
 
 
   document.querySelector(
